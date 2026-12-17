@@ -41,13 +41,13 @@ export default function Apresentacoes() {
       publicadoEm: null,
     };
     await salvarApresentacao(a);
-    if (config && !config.apresentacaoAtiva) await salvarConfig({ ...config, apresentacaoAtiva: a.id });
+    if (config && !config.apresentacaoAtiva) await salvarConfig({ apresentacaoAtiva: a.id });
     navegar(`/apresentacao/${a.id}`);
   }
 
   async function ativar(a: Apresentacao) {
     if (!config) return;
-    await salvarConfig({ ...config, apresentacaoAtiva: a.id });
+    await salvarConfig({ apresentacaoAtiva: a.id });
     recarregar();
   }
 
@@ -57,7 +57,7 @@ export default function Apresentacoes() {
       return;
     }
     await apagarApresentacao(a);
-    if (config?.apresentacaoAtiva === a.id) await salvarConfig({ ...config, apresentacaoAtiva: null });
+    if (config?.apresentacaoAtiva === a.id) await salvarConfig({ apresentacaoAtiva: null });
     setConfirmar(null);
     recarregar();
   }

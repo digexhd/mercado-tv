@@ -7,15 +7,16 @@ import Apresentacoes from "./pages/Apresentacoes";
 import ApresentacaoEditor from "./pages/ApresentacaoEditor";
 import Tvs from "./pages/Tvs";
 import Login from "./pages/Login";
+import Musicas from "./pages/Musicas";
 import Player from "./player/Player";
 import { aoMudarSessao, MODO, sair, usuarioAtual } from "./data/api";
 
-const ITENS = [
+const ITENS: { to: string; rotulo: string; icone: string; fim?: boolean; embreve?: boolean }[] = [
   { to: "/", rotulo: "Promoções", icone: "🏷️", fim: true },
   { to: "/apresentacoes", rotulo: "Apresentações", icone: "🎞️" },
   { to: "/tvs", rotulo: "TVs", icone: "📺" },
   { to: "/fundos", rotulo: "Fundos e logo", icone: "🎨" },
-  { to: "/musicas", rotulo: "Músicas", icone: "🎵", embreve: true },
+  { to: "/musicas", rotulo: "Músicas", icone: "🎵" },
 ];
 
 export default function App() {
@@ -75,6 +76,7 @@ export default function App() {
           <Route path="/apresentacao/:id" element={<ApresentacaoEditor />} />
           <Route path="/tvs" element={<Tvs />} />
           <Route path="/fundos" element={<Fundos />} />
+          <Route path="/musicas" element={<Musicas />} />
           <Route path="*" element={<Promocoes />} />
         </Routes>
       </main>

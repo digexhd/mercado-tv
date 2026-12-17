@@ -157,7 +157,7 @@ export default function PromoEditor() {
         criadoEm: original?.criadoEm ?? agora,
         atualizadoEm: agora,
       });
-      if (!original) await salvarConfig({ ...rec.config, ultimoLayout: layout });
+      if (!original) await salvarConfig({ ultimoLayout: layout });
       navegar("/");
     } finally {
       setSalvando(false);

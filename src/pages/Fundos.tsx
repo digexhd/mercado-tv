@@ -59,7 +59,7 @@ export default function Fundos() {
     const chave = tipo === "branca" ? "logoBrancaBlobId" : "logoPretaBlobId";
     if (config[chave]) await apagarBlob(config[chave]!);
     const id = await salvarBlob(arq, "logos");
-    await salvarConfig({ ...config, [chave]: id });
+    await salvarConfig({ [chave]: id });
     recarregar();
   }
 
@@ -67,13 +67,13 @@ export default function Fundos() {
     if (!config) return;
     const chave = tipo === "branca" ? "logoBrancaBlobId" : "logoPretaBlobId";
     if (config[chave]) await apagarBlob(config[chave]!);
-    await salvarConfig({ ...config, [chave]: null });
+    await salvarConfig({ [chave]: null });
     recarregar();
   }
 
   async function alternarAleatorio() {
     if (!config) return;
-    await salvarConfig({ ...config, fundoAleatorio: !config.fundoAleatorio });
+    await salvarConfig({ fundoAleatorio: !config.fundoAleatorio });
     recarregar();
   }
 

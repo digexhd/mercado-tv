@@ -1,6 +1,7 @@
 // Modo demonstração: tudo fica salvo neste navegador (IndexedDB).
 // A versão na nuvem (cloud.ts) tem exatamente as mesmas funções.
-import type { AcaoTv, Apresentacao, Config, FundoEnviado, Midia, Promocao, Publicado, Tv } from "./types";
+import { AUDIO_PADRAO } from "./types";
+import type { AcaoTv, ConfigAudio, Apresentacao, Config, FundoEnviado, Midia, Promocao, Publicado, Tv } from "./types";
 import { montarPublicado } from "./publicar";
 
 const DB_NAME = "mercado-tv";
@@ -103,11 +104,17 @@ const CONFIG_PADRAO: Config = {
   fundoAleatorio: true,
   ultimoLayout: null,
   apresentacaoAtiva: null,
+  audio: AUDIO_PADRAO,
 };
 export async function lerConfig(): Promise<Config> {
-  return { ...CONFIG_PADRAO, ...((await get<Config>("config", "geral")) ?? {}) };
+  const c = { ...CONFIG_PADRAO, ...((await get<Config>("config", "geral")) ?? {}) };
+  return { ...c, audio: { ...AUDIO_PADRAO, ...c.audio } };
 }
-export const salvarConfig = (c: Config) => put("config", "geral", c);
+/** Salva só os campos informados (não sobrescreve o resto). */
+export async function salvarConfig(patch: Partial<Config>) {
+  const atual = await lerConfig();
+  await put("config", "geral", { ...atual, ...patch });
+}
 
 // ---------- Apresentações ----------
 export async function listarApresentacoes(): Promise<Apresentacao[]> {
@@ -159,7 +166,7 @@ export async function apagarTv(_id: string) {}
 
 export type EstadoTv =
   | { tipo: "aguardando"; codigo: string }
-  | { tipo: "ok"; nome: string; publicado: Publicado | null; comando: { seq: number; acao: AcaoTv | null } };
+  | { tipo: "ok"; nome: string; publicado: Publicado | null; comando: { seq: number; acao: AcaoTv | null }; audio: ConfigAudio };
 
 /** Chamado pelo player a cada poucos segundos. */
 export async function estadoTv(info: Tv["info"]): Promise<EstadoTv> {
@@ -170,7 +177,7 @@ export async function estadoTv(info: Tv["info"]): Promise<EstadoTv> {
   const c = await lerConfig();
   const id = t.apresentacaoId ?? c.apresentacaoAtiva;
   const publicado = id ? ((await get<Publicado>("publicados", id)) ?? null) : null;
-  return { tipo: "ok", nome: "Esta tela", publicado, comando: t.comando };
+  return { tipo: "ok", nome: "Esta tela", publicado, comando: t.comando, audio: c.audio };
 }
 
 /** O player baixa o arquivo (aqui ele já está no navegador). */

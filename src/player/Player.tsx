@@ -3,8 +3,9 @@
 // - Verifica a cada 5 s se há nova versão publicada ou um comando do painel
 // - Também é usada como "Visualizar" dentro do painel (prop previa)
 import { useCallback, useEffect, useRef, useState } from "react";
-import { baixarArquivo, estadoTv, MODO } from "../data/api";
-import type { ComandoTv, Publicado, SlidePublicado } from "../data/types";
+import { baixarArquivo, estadoTv, lerConfig, MODO } from "../data/api";
+import { AUDIO_PADRAO, type ComandoTv, type ConfigAudio, type Publicado, type SlidePublicado } from "../data/types";
+import { MusicaFundo } from "./musica";
 import "./player.css";
 
 const TRANSICAO_MS = 900;
@@ -12,6 +13,7 @@ const INTERVALO_CONSULTA = 5000;
 const CHAVE_ULTIMO = "mtv_ultimo_publicado";
 const CHAVE_SEQ = "mtv_ultimo_comando";
 const CHAVE_AUTO = "mtv_iniciar_sozinho";
+const CHAVE_AUDIO = "mtv_ultimo_audio";
 
 type Camada = { chave: number; slide: SlidePublicado; url: string };
 
@@ -78,6 +80,27 @@ export default function Player({ previa, aoFechar }: Props) {
   const pausadoRef = useRef(false);
   const ultimoSeq = useRef<number | null>(modoPrevia ? 0 : lerLocal<number | null>(CHAVE_SEQ, null));
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const musica = useRef<MusicaFundo | null>(null);
+  const audioCfg = useRef<ConfigAudio>(lerLocal<ConfigAudio>(CHAVE_AUDIO, AUDIO_PADRAO));
+  const iniciadoRef = useRef(iniciado);
+  iniciadoRef.current = iniciado;
+
+  // cria/atualiza a música de fundo
+  const aplicarAudio = useCallback((cfg: ConfigAudio) => {
+    audioCfg.current = cfg;
+    if (videoRef.current) videoRef.current.volume = Math.min(1, cfg.volumeVideo / 100);
+    if (!iniciadoRef.current) return;
+    if (!musica.current) {
+      musica.current = new MusicaFundo(cfg);
+      (window as unknown as { __mtvMusica?: MusicaFundo }).__mtvMusica = musica.current; // para diagnóstico
+      musica.current.prepararArquivos().catch(() => {});
+      musica.current.iniciar();
+      if (pausadoRef.current) musica.current.pausar();
+    } else {
+      musica.current.atualizar(cfg);
+      musica.current.prepararArquivos().catch(() => {});
+    }
+  }, []);
 
   // ---------- avançar para o próximo slide ----------
   const avancar = useCallback(() => {
@@ -109,6 +132,8 @@ export default function Player({ previa, aoFechar }: Props) {
       return;
     }
     if (slide.tipo !== "video") videoRef.current = null;
+    if (slide.tipo === "video" && slide.comAudio) musica.current?.entrarVideo();
+    else musica.current?.sairVideo();
     chave.current++;
     const nova = { chave: chave.current, slide, url };
     setCamadas((c) => [...c.slice(-1), nova]);
@@ -120,6 +145,7 @@ export default function Player({ previa, aoFechar }: Props) {
 
   const reiniciar = useCallback(() => {
     indice.current = -1;
+    if (pausadoRef.current) musica.current?.retomar();
     pausadoRef.current = false;
     setPausado(false);
     avancar();
@@ -130,12 +156,14 @@ export default function Player({ previa, aoFechar }: Props) {
     setPausado(true);
     clearTimeout(timer.current);
     videoRef.current?.pause();
+    musica.current?.pausar();
   }, []);
 
   const retomar = useCallback(() => {
     if (!pausadoRef.current) return;
     pausadoRef.current = false;
     setPausado(false);
+    musica.current?.retomar();
     if (videoRef.current) {
       videoRef.current.play().catch(() => avancar());
       const restante = (videoRef.current.duration - videoRef.current.currentTime || 0) + 15;
@@ -195,6 +223,7 @@ export default function Player({ previa, aoFechar }: Props) {
   useEffect(() => {
     if (modoPrevia) {
       receberVersao(previa!);
+      lerConfig().then((c) => aplicarAudio(c.audio)).catch(() => {});
       return;
     }
     let vivo = true;
@@ -216,6 +245,8 @@ export default function Player({ previa, aoFechar }: Props) {
           setCodigo(null);
           if ((e.publicado?.versao ?? null) !== (atual.current?.versao ?? null) || !pronto) await receberVersao(e.publicado);
           executar(e.comando);
+          gravarLocal(CHAVE_AUDIO, e.audio);
+          aplicarAudio(e.audio);
         }
       } catch {
         if (!vivo) return;
@@ -230,14 +261,44 @@ export default function Player({ previa, aoFechar }: Props) {
       vivo = false;
       clearTimeout(t);
     };
-  }, [modoPrevia, previa, iniciado, pronto, receberVersao, executar]);
+  }, [modoPrevia, previa, iniciado, pronto, receberVersao, executar, aplicarAudio]);
 
   // começa a tocar quando estiver pronto e iniciado
   useEffect(() => {
     if (iniciado && pronto && camadas.length === 0 && !pausadoRef.current) avancar();
   }, [iniciado, pronto, avancar, camadas.length, publicado]);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  // liga a música assim que a apresentação começa (com a última config conhecida)
+  useEffect(() => {
+    if (iniciado) aplicarAudio(audioCfg.current);
+  }, [iniciado, aplicarAudio]);
+
+  // mantém a tela acordada enquanto toca
+  useEffect(() => {
+    if (!iniciado || modoPrevia) return;
+    let trava: { release: () => Promise<void> } | null = null;
+    const pedir = () =>
+      (navigator as unknown as { wakeLock?: { request: (t: string) => Promise<typeof trava> } }).wakeLock
+        ?.request("screen")
+        .then((t) => (trava = t))
+        .catch(() => {});
+    pedir();
+    const vis = () => document.visibilityState === "visible" && pedir();
+    document.addEventListener("visibilitychange", vis);
+    return () => {
+      document.removeEventListener("visibilitychange", vis);
+      trava?.release().catch(() => {});
+    };
+  }, [iniciado, modoPrevia]);
+
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      musica.current?.destruir();
+      musica.current = null;
+    },
+    [],
+  );
 
   // teclas: Esc fecha a prévia
   useEffect(() => {
@@ -301,6 +362,7 @@ export default function Player({ previa, aoFechar }: Props) {
             <video
               ref={(v) => {
                 if (c === ativa) videoRef.current = v;
+                if (v) v.volume = Math.min(1, audioCfg.current.volumeVideo / 100);
                 if (v && !v.dataset.iniciado) {
                   v.dataset.iniciado = "1";
                   // se o navegador bloquear o som, toca mudo em vez de travar
@@ -325,6 +387,7 @@ export default function Player({ previa, aoFechar }: Props) {
       {iniciado && !pronto && (
         <div className="tv-mensagem sobre"><div className="tv-cartao"><p>Carregando apresentação…</p></div></div>
       )}
+      {!modoPrevia && <video className="acordado" src="acordado.mp4" muted loop autoPlay playsInline />}
       {pausado && <div className="tv-selo">⏸ Pausado</div>}
       {(aviso || semInternet) && !modoPrevia && <div className="tv-selo baixo">{semInternet ? "Sem internet: tocando a última versão salva" : aviso}</div>}
       {modoPrevia && (

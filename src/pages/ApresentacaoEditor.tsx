@@ -127,8 +127,7 @@ export default function ApresentacaoEditor() {
     clearTimeout(timer.current);
     const nova = await publicarApresentacao(apres);
     if (!ativaId) {
-      const c = await lerConfig();
-      await salvarConfig({ ...c, apresentacaoAtiva: nova.id });
+      await salvarConfig({ apresentacaoAtiva: nova.id });
       setAtivaId(nova.id);
     }
     setApres(nova);

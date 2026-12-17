@@ -76,7 +76,42 @@ export interface Config {
   fundoAleatorio: boolean; // nova promoção já começa com fundo sorteado
   ultimoLayout: number | null;
   apresentacaoAtiva: string | null;
+  audio: ConfigAudio;
 }
+
+/** Uma música da playlist de fundo: arquivo enviado ou link do YouTube. */
+export interface Faixa {
+  id: string;
+  tipo: "arquivo" | "youtube";
+  nome: string;
+  arquivo?: string; // blobId / caminho (tipo arquivo)
+  youtubeId?: string; // id do vídeo (tipo youtube)
+  youtubeLista?: string; // id da playlist do YouTube (opcional)
+}
+
+export interface ConfigAudio {
+  ativo: boolean;
+  faixas: Faixa[];
+  aleatorio: boolean;
+  volumeMusica: number; // 0..100
+  volumeVideo: number; // 0..100
+  duranteVideo: "abaixar" | "pausar";
+  volumeDuranteVideo: number; // 0..100 (se "abaixar")
+  fadeOut: number; // segundos
+  fadeIn: number; // segundos
+}
+
+export const AUDIO_PADRAO: ConfigAudio = {
+  ativo: true,
+  faixas: [],
+  aleatorio: false,
+  volumeMusica: 60,
+  volumeVideo: 100,
+  duranteVideo: "abaixar",
+  volumeDuranteVideo: 0,
+  fadeOut: 1.5,
+  fadeIn: 2,
+};
 
 export type AcaoTv = "pausar" | "retomar" | "reiniciar" | "recarregar";
 export interface ComandoTv {

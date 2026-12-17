@@ -1,7 +1,8 @@
 // Modo nuvem: dados no Supabase (banco + arquivos), compartilhados entre
 // o celular do seu pai, o seu PC e a TV. Mesmas funções do db.ts.
 import { createClient } from "@supabase/supabase-js";
-import type { AcaoTv, Apresentacao, Config, FundoEnviado, Midia, Promocao, Publicado, Tv } from "./types";
+import { AUDIO_PADRAO } from "./types";
+import type { AcaoTv, ConfigAudio, Apresentacao, Config, FundoEnviado, Midia, Promocao, Publicado, Tv } from "./types";
 import { montarPublicado } from "./publicar";
 import type { EstadoTv } from "./db";
 
@@ -111,11 +112,17 @@ export async function apagarMidia(m: Midia) {
 // ---------- Configurações ----------
 const CONFIG_PADRAO: Config = {
   logoBrancaBlobId: null, logoPretaBlobId: null, fundoAleatorio: true, ultimoLayout: null, apresentacaoAtiva: null,
+  audio: AUDIO_PADRAO,
 };
 export async function lerConfig(): Promise<Config> {
-  return { ...CONFIG_PADRAO, ...((await ler<Config>("config", "geral")) ?? {}) };
+  const c = { ...CONFIG_PADRAO, ...((await ler<Config>("config", "geral")) ?? {}) };
+  return { ...c, audio: { ...AUDIO_PADRAO, ...c.audio } };
 }
-export const salvarConfig = (c: Config) => gravar("config", "geral", c);
+/** Salva só os campos informados (não sobrescreve o resto). */
+export async function salvarConfig(patch: Partial<Config>) {
+  const atual = await lerConfig();
+  await gravar("config", "geral", { ...atual, ...patch });
+}
 
 // ---------- Apresentações ----------
 export async function listarApresentacoes(): Promise<Apresentacao[]> {
@@ -202,7 +209,10 @@ export async function estadoTv(info: Tv["info"]): Promise<EstadoTv> {
     erro(error);
   }
   if (!data.vinculada) return { tipo: "aguardando", codigo: data.codigo };
-  return { tipo: "ok", nome: data.nome, publicado: (data.publicado as Publicado) ?? null, comando: data.comando };
+  return {
+    tipo: "ok", nome: data.nome, publicado: (data.publicado as Publicado) ?? null, comando: data.comando,
+    audio: { ...AUDIO_PADRAO, ...((data.audio as ConfigAudio | null) ?? {}) },
+  };
 }
 
 /** Baixa o arquivo e guarda no cache do aparelho (funciona sem internet depois). */
