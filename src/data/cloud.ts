@@ -21,6 +21,14 @@ function erro(e: { message: string } | null) {
   if (e) throw new Error(e.message);
 }
 
+// id do usuário logado (cada login é um mercado)
+async function meuId(): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  const id = data.session?.user.id;
+  if (!id) throw new Error("Sessão expirada. Entre de novo.");
+  return id;
+}
+
 // ---------- registros genéricos ----------
 async function listar<T>(tipo: string): Promise<T[]> {
   const { data, error } = await supabase.from("registros").select("dados").eq("tipo", tipo);
@@ -33,7 +41,9 @@ async function ler<T>(tipo: string, id: string): Promise<T | undefined> {
   return (data?.dados as T) ?? undefined;
 }
 async function gravar(tipo: string, id: string, dados: unknown) {
-  const { error } = await supabase.from("registros").upsert({ tipo, id, dados, atualizado_em: new Date().toISOString() });
+  const { error } = await supabase
+    .from("registros")
+    .upsert({ dono: await meuId(), tipo, id, dados, atualizado_em: new Date().toISOString() }, { onConflict: "dono,tipo,id" });
   erro(error);
 }
 async function remover(tipo: string, id: string) {
@@ -48,7 +58,7 @@ const EXT: Record<string, string> = {
 };
 export async function salvarBlob(blob: Blob, pasta = "geral"): Promise<string> {
   if (blob.size > LIMITE_ARQUIVO) throw new Error("Arquivo maior que 50 MB (limite do plano gratuito).");
-  const caminho = `${pasta}/${novoId()}.${EXT[blob.type] ?? "bin"}`;
+  const caminho = `${await meuId()}/${pasta}/${novoId()}.${EXT[blob.type] ?? "bin"}`;
   const { error } = await supabase.storage.from(BUCKET).upload(caminho, blob, {
     contentType: blob.type || "application/octet-stream",
     cacheControl: "31536000", // arquivos nunca mudam (nome aleatório)
@@ -142,11 +152,9 @@ export async function listarTvs(): Promise<Tv[]> {
   return (data as LinhaTv[]).map(paraTv);
 }
 export async function vincularTv(codigo: string, nome: string): Promise<boolean> {
-  const { data, error } = await supabase
-    .from("tvs").update({ vinculada: true, nome: nome || "TV" })
-    .eq("codigo", codigo.trim()).eq("vinculada", false).select("id");
+  const { data, error } = await supabase.rpc("tv_vincular", { p_codigo: codigo.trim(), p_nome: nome });
   erro(error);
-  return (data?.length ?? 0) > 0;
+  return data === true;
 }
 export async function atualizarTv(id: string, patch: { nome?: string; apresentacaoId?: string | null }) {
   const linha: Record<string, unknown> = {};
@@ -221,12 +229,17 @@ export async function baixarArquivo(caminho: string): Promise<Blob | null> {
 // ---------- Sessão ----------
 export async function usuarioAtual(): Promise<{ email: string } | null> {
   const { data } = await supabase.auth.getSession();
-  return data.session ? { email: data.session.user.email ?? "" } : null;
+  const email = data.session?.user.email ?? "";
+  return data.session ? { email: email.replace(`@${DOMINIO_USUARIOS}`, "") } : null;
 }
-export async function entrar(email: string, senha: string): Promise<string | null> {
-  const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
+// Login por nome de usuário: "newrosert81" vira "newrosert81@mercadotv.app" por baixo dos panos.
+export const DOMINIO_USUARIOS = "mercadotv.app";
+export const emailDoUsuario = (u: string) => (u.includes("@") ? u : `${u.toLowerCase()}@${DOMINIO_USUARIOS}`);
+
+export async function entrar(usuario: string, senha: string): Promise<string | null> {
+  const { error } = await supabase.auth.signInWithPassword({ email: emailDoUsuario(usuario.trim()), password: senha });
   if (!error) return null;
-  return error.message.includes("Invalid login") ? "E-mail ou senha incorretos." : error.message;
+  return error.message.includes("Invalid login") ? "Usuário ou senha incorretos." : error.message;
 }
 export async function sair() {
   await supabase.auth.signOut();

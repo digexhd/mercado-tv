@@ -25,8 +25,8 @@ export default function Login() {
           </div>
         </div>
         <label className="campo">
-          <span>E-mail</span>
-          <input id="login-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <span>Usuário</span>
+          <input id="login-email" type="text" autoCapitalize="none" autoCorrect="off" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <label className="campo">
           <span>Senha</span>
