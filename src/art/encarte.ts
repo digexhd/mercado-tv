@@ -314,7 +314,7 @@ export function desenharEncarte(canvas: HTMLCanvasElement, e: Encarte, formato: 
   // alturas do cabeçalho e rodapé
   const hCab = (story ? 470 : formato === "feed" ? 290 : 250) * k;
   const temRodape = Boolean(loja.telefone || loja.endereco || loja.instagram);
-  const hRod = temRodape ? (story ? 190 : 128) * k : 26 * k;
+  const hRod = temRodape ? (story ? 130 : 86) * k : 26 * k;
 
   // ---------- fundo ----------
   const area: Caixa = { x: 0, y: hCab, w: W, h: H - hCab - hRod };
@@ -356,7 +356,7 @@ export function desenharEncarte(canvas: HTMLCanvasElement, e: Encarte, formato: 
     logo(ctx, logoImg, { x: (W - pw) / 2 + 30 * k, y: m + 18 * k, w: pw - 60 * k, h: ph - 36 * k }, "#fff");
     seloTitulo(ctx, t, e.titulo, { x: W * 0.09, y: m + ph + 34 * k, w: W * 0.82, h: 130 * k }, -2.5);
     if (validade)
-      textoAjustado(ctx, validade, { x: m, y: hCab - 70 * k, w: W - 2 * m, h: 50 * k }, { cor: t.faixaTexto, linhas: 1, max: 40 * k, min: 12, fonte: F_PRECO, peso: 400 });
+      textoAjustado(ctx, validade, { x: m, y: hCab - 58 * k, w: W - 2 * m, h: 40 * k }, { cor: t.faixaTexto, linhas: 1, max: 30 * k, min: 12, fonte: F_PRECO, peso: 400 });
   } else {
     // placa da logo à esquerda (borda inclinada), título à direita
     const pw = W * (formato === "quadrado" ? 0.44 : 0.46);
@@ -378,7 +378,7 @@ export function desenharEncarte(canvas: HTMLCanvasElement, e: Encarte, formato: 
     const ty = validade ? hCab / 2 - th / 2 - 22 * k : hCab / 2 - th / 2;
     seloTitulo(ctx, t, e.titulo, { x: tx, y: ty, w: tw, h: th }, -3);
     if (validade)
-      textoAjustado(ctx, validade, { x: tx - 10 * k, y: ty + th + 14 * k, w: tw + 10 * k, h: 44 * k }, { cor: t.faixaTexto, linhas: 1, max: 34 * k, min: 12, fonte: F_PRECO, peso: 400 });
+      textoAjustado(ctx, validade, { x: tx - 10 * k, y: ty + th + 26 * k, w: tw + 10 * k, h: 34 * k }, { cor: t.faixaTexto, linhas: 1, max: 26 * k, min: 12, fonte: F_PRECO, peso: 400 });
   }
 
   // ---------- produtos ----------
@@ -438,13 +438,13 @@ export function desenharEncarte(canvas: HTMLCanvasElement, e: Encarte, formato: 
   if (temRodape) {
     const l1 = [loja.telefone, loja.endereco].filter(Boolean).join("  |  ");
     const l2 = loja.instagram ? `@${loja.instagram.replace(/^@/, "")}` : "";
-    const y = H - hRod + (story ? 40 : 20) * k;
-    const altura = hRod - (story ? 80 : 40) * k;
+    const y = H - hRod + (story ? 30 : 14) * k;
+    const altura = hRod - (story ? 60 : 28) * k;
     if (l2 && l1) {
-      textoAjustado(ctx, l1, { x: m, y, w: W - 2 * m, h: altura * 0.58 }, { cor: t.faixaTexto, linhas: 1, max: 46 * k, min: 12, fonte: F_PRECO, peso: 400 });
-      textoAjustado(ctx, l2, { x: m, y: y + altura * 0.6, w: W - 2 * m, h: altura * 0.4 }, { cor: t.faixaTexto, linhas: 1, max: 32 * k, min: 12, fonte: F_TEXTO, peso: 800, maiusculas: false });
+      textoAjustado(ctx, l1, { x: m, y, w: W - 2 * m, h: altura * 0.58 }, { cor: t.faixaTexto, linhas: 1, max: 28 * k, min: 12, fonte: F_PRECO, peso: 400 });
+      textoAjustado(ctx, l2, { x: m, y: y + altura * 0.6, w: W - 2 * m, h: altura * 0.4 }, { cor: t.faixaTexto, linhas: 1, max: 20 * k, min: 12, fonte: F_TEXTO, peso: 800, maiusculas: false });
     } else {
-      textoAjustado(ctx, l1 || l2, { x: m, y, w: W - 2 * m, h: altura }, { cor: t.faixaTexto, linhas: 2, max: 48 * k, min: 12, fonte: F_PRECO, peso: 400, maiusculas: !l2 || Boolean(l1) });
+      textoAjustado(ctx, l1 || l2, { x: m, y, w: W - 2 * m, h: altura }, { cor: t.faixaTexto, linhas: 2, max: 28 * k, min: 12, fonte: F_PRECO, peso: 400, maiusculas: !l2 || Boolean(l1) });
     }
   }
 }
