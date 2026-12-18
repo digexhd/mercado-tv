@@ -7,6 +7,7 @@ import {
 import { duracaoTotal, montarPublicado } from "../data/publicar";
 import { duracaoDoArquivo, formatarDuracao, useArquivo } from "../data/miniaturas";
 import { formatarPreco } from "../art/render";
+import { otimizarImagem } from "../art/image";
 import type { Apresentacao, ItemApresentacao, Midia, Promocao, Publicado } from "../data/types";
 import { statusPublicacao } from "./Apresentacoes";
 import Player from "../player/Player";
@@ -84,7 +85,7 @@ export default function ApresentacaoEditor() {
       refId,
       duracao: tipo === "promocao" ? promos.find((p) => p.id === refId)?.duracao ?? 10 : 8,
       comAudio: true,
-      ajuste: "cobrir",
+      ajuste: "conter",
     }));
     alterar((a) => ({ ...a, itens: [...a.itens, ...novos] }));
     setSeletor(null);
@@ -102,7 +103,9 @@ export default function ApresentacaoEditor() {
       }
       setEnviando(`Enviando ${arq.name}…`);
       try {
-        const blobId = await salvarBlob(arq, tipo === "video" ? "videos" : "imagens");
+        // fotos: endireita (celular em pé) e reduz para o tamanho da TV
+        const conteudo = tipo === "imagem" ? await otimizarImagem(arq) : arq;
+        const blobId = await salvarBlob(conteudo, tipo === "video" ? "videos" : "imagens");
         const m: Midia = {
           id: novoId("m_"), tipo, nome: arq.name.replace(/\.\w+$/, ""), blobId,
           duracao: tipo === "video" ? await duracaoDoArquivo(arq, "video") : null,
@@ -218,8 +221,8 @@ export default function ApresentacaoEditor() {
                     </label>
                     {it.tipo === "imagem" && (
                       <select value={it.ajuste} onChange={(e) => mudarItem(it.id, { ajuste: e.target.value as "cobrir" | "conter" })}>
-                        <option value="cobrir">Tela cheia</option>
                         <option value="conter">Imagem inteira</option>
+                        <option value="cobrir">Preencher (corta bordas)</option>
                       </select>
                     )}
                   </>

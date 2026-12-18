@@ -81,3 +81,28 @@ export function brilhoMedio(img: Desenhavel): number {
 }
 
 export { dims };
+
+/**
+ * Prepara uma foto para a TV: aplica a rotação do celular (EXIF) nos pixels,
+ * reduz para caber em 1920x1080 e salva em JPEG leve.
+ * TVs antigas ignoram a rotação do EXIF e mostram a foto deitada; assim isso não acontece.
+ */
+export async function otimizarImagem(arq: Blob, maxW = 1920, maxH = 1080): Promise<Blob> {
+  let fonte: Desenhavel;
+  try {
+    fonte = await createImageBitmap(arq, { imageOrientation: "from-image" });
+  } catch {
+    fonte = await carregarImagem(arq); // <img> já respeita a rotação em navegadores atuais
+  }
+  const { w, h } = dims(fonte);
+  const k = Math.min(1, maxW / w, maxH / h);
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * k);
+  c.height = Math.round(h * k);
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(fonte, 0, 0, c.width, c.height);
+  return new Promise((ok) => c.toBlob((b) => ok(b ?? arq), "image/jpeg", 0.9));
+}

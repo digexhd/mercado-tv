@@ -33,6 +33,26 @@ const gravarLocal = (k: string, v: unknown) => {
   }
 };
 
+// imagens já decodificadas (prontas para aparecer na hora)
+const decodificadas = new Set<string>();
+const guardadas: HTMLImageElement[] = [];
+function decodificar(url: string): Promise<void> {
+  if (decodificadas.has(url)) return Promise.resolve();
+  const img = new Image();
+  img.src = url;
+  const pronto = (img.decode ? img.decode() : new Promise<void>((r) => (img.onload = () => r())))
+    .catch(() => {})
+    .then(() => {
+      decodificadas.add(url);
+      guardadas.push(img);
+      if (guardadas.length > 4) guardadas.shift();
+    });
+  // limite: se demorar demais, mostra assim mesmo
+  return Promise.race([pronto, new Promise<void>((r) => setTimeout(r, 6000))]).then(() => {
+    decodificadas.add(url);
+  });
+}
+
 // arquivos já carregados (arquivo -> URL local)
 const urls = new Map<string, string>();
 async function prepararArquivos(p: Publicado): Promise<boolean> {
@@ -131,6 +151,17 @@ export default function Player({ previa, aoFechar }: Props) {
       timer.current = window.setTimeout(avancar, 3000);
       return;
     }
+    // imagem: só troca depois de decodificada (evita tela preta em TVs lentas)
+    if (slide.tipo === "imagem" && !decodificadas.has(url)) {
+      const alvo = slide;
+      decodificar(url).then(() => {
+        if (pausadoRef.current) return;
+        // volta um passo para o avancar() escolher o mesmo slide de novo, já pronto
+        indice.current = (indice.current - 1 + p.slides.length) % p.slides.length;
+        if (p.slides[(indice.current + 1) % p.slides.length] === alvo) avancar();
+      });
+      return;
+    }
     if (slide.tipo !== "video") videoRef.current = null;
     if (slide.tipo === "video" && slide.comAudio) musica.current?.entrarVideo();
     else musica.current?.sairVideo();
@@ -141,6 +172,10 @@ export default function Player({ previa, aoFechar }: Props) {
     // imagem: tempo fixo; vídeo: termina no "ended" (com limite de segurança)
     const ms = slide.tipo === "video" ? (slide.duracao + 15) * 1000 : slide.duracao * 1000;
     timer.current = window.setTimeout(avancar, Math.max(2000, ms));
+    // já prepara a próxima imagem enquanto esta está na tela
+    const prox = p.slides[(indice.current + 1) % p.slides.length];
+    const urlProx = prox && urls.get(prox.arquivo);
+    if (prox?.tipo === "imagem" && urlProx) decodificar(urlProx);
   }, []);
 
   const reiniciar = useCallback(() => {
