@@ -77,6 +77,40 @@ export interface Config {
   ultimoLayout: number | null;
   apresentacaoAtiva: string | null;
   audio: ConfigAudio;
+  loja: DadosLoja;
+}
+
+/** Dados que aparecem no rodapé dos encartes. */
+export interface DadosLoja {
+  telefone: string;
+  endereco: string;
+  instagram: string;
+}
+
+// ---------- Encarte para Instagram ----------
+export type FormatoEncarte = "feed" | "story" | "quadrado";
+
+export interface ItemEncarte {
+  id: string;
+  nome: string;
+  preco: number; // centavos
+  precoAnterior: number | null;
+  unidade: string;
+  imagemBlobId: string | null;
+  escala: number; // 1 = automático
+}
+
+export interface Encarte {
+  id: string;
+  titulo: string;
+  tema: string; // id do tema
+  fundoId: string | null; // fundo enviado (opcional) no lugar do fundo do tema
+  estilo: "cartoes" | "solto"; // produtos em cartões brancos ou soltos no fundo
+  validadeDe: string; // "2026-12-18" ou ""
+  validadeAte: string;
+  itens: ItemEncarte[];
+  criadoEm: number;
+  atualizadoEm: number;
 }
 
 /** Uma música da playlist de fundo: arquivo enviado ou link do YouTube. */

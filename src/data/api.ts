@@ -17,5 +17,6 @@ export const {
   lerConfig, salvarConfig,
   listarApresentacoes, lerApresentacao, salvarApresentacao, apagarApresentacao, publicarApresentacao,
   listarTvs, vincularTv, atualizarTv, comandarTv, apagarTv, estadoTv,
+  listarEncartes, lerEncarte, salvarEncarte, apagarEncarte,
   usuarioAtual, entrar, sair, aoMudarSessao,
 } = impl;

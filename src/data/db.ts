@@ -1,11 +1,11 @@
 // Modo demonstração: tudo fica salvo neste navegador (IndexedDB).
 // A versão na nuvem (cloud.ts) tem exatamente as mesmas funções.
 import { AUDIO_PADRAO } from "./types";
-import type { AcaoTv, ConfigAudio, Apresentacao, Config, FundoEnviado, Midia, Promocao, Publicado, Tv } from "./types";
+import type { AcaoTv, ConfigAudio, DadosLoja, Encarte, Apresentacao, Config, FundoEnviado, Midia, Promocao, Publicado, Tv } from "./types";
 import { montarPublicado } from "./publicar";
 
 const DB_NAME = "mercado-tv";
-const STORES = ["promos", "blobs", "fundos", "config", "midias", "apresentacoes", "publicados"] as const;
+const STORES = ["promos", "blobs", "fundos", "config", "midias", "apresentacoes", "publicados", "encartes"] as const;
 type Store = (typeof STORES)[number];
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -13,7 +13,7 @@ let dbPromise: Promise<IDBDatabase> | null = null;
 function openDb(): Promise<IDBDatabase> {
   if (!dbPromise) {
     dbPromise = new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, 2);
+      const req = indexedDB.open(DB_NAME, 3);
       req.onupgradeneeded = () => {
         for (const s of STORES) {
           if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s);
@@ -97,6 +97,20 @@ export async function apagarMidia(m: Midia) {
   await del("midias", m.id);
 }
 
+// ---------- Encartes (Instagram) ----------
+export async function listarEncartes(): Promise<Encarte[]> {
+  return (await all<Encarte>("encartes")).sort((a, b) => b.atualizadoEm - a.atualizadoEm);
+}
+export const lerEncarte = (id: string) => get<Encarte>("encartes", id);
+export async function salvarEncarte(e: Encarte) {
+  await put("encartes", e.id, e);
+}
+export async function apagarEncarte(e: Encarte) {
+  await del("encartes", e.id);
+}
+
+const LOJA_PADRAO: DadosLoja = { telefone: "", endereco: "", instagram: "" };
+
 // ---------- Configurações ----------
 const CONFIG_PADRAO: Config = {
   logoBrancaBlobId: null,
@@ -105,10 +119,11 @@ const CONFIG_PADRAO: Config = {
   ultimoLayout: null,
   apresentacaoAtiva: null,
   audio: AUDIO_PADRAO,
+  loja: LOJA_PADRAO,
 };
 export async function lerConfig(): Promise<Config> {
   const c = { ...CONFIG_PADRAO, ...((await get<Config>("config", "geral")) ?? {}) };
-  return { ...c, audio: { ...AUDIO_PADRAO, ...c.audio } };
+  return { ...c, audio: { ...AUDIO_PADRAO, ...c.audio }, loja: { ...LOJA_PADRAO, ...c.loja } };
 }
 /** Salva só os campos informados (não sobrescreve o resto). */
 export async function salvarConfig(patch: Partial<Config>) {

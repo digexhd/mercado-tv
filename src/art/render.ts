@@ -4,8 +4,8 @@ import { type Desenhavel, dims, temTransparencia } from "./image";
 
 export { W, H };
 
-const F_PRECO = "Anton";
-const F_TEXTO = "Montserrat";
+export const F_PRECO = "Anton";
+export const F_TEXTO = "Montserrat";
 
 export interface DadosArte {
   nome: string;
@@ -50,24 +50,24 @@ export function formatarPreco(centavos: number) {
 }
 
 // ============ primitivas ============
-function sombra(ctx: CanvasRenderingContext2D, blur = 24, y = 10, a = 0.35) {
+export function sombra(ctx: CanvasRenderingContext2D, blur = 24, y = 10, a = 0.35) {
   ctx.shadowColor = `rgba(0,0,0,${a})`;
   ctx.shadowBlur = blur;
   ctx.shadowOffsetY = y;
   ctx.shadowOffsetX = 0;
 }
-function semSombra(ctx: CanvasRenderingContext2D) {
+export function semSombra(ctx: CanvasRenderingContext2D) {
   ctx.shadowColor = "transparent";
   ctx.shadowBlur = 0;
   ctx.shadowOffsetY = 0;
 }
 
-function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
 
-function estrela(ctx: CanvasRenderingContext2D, cx: number, cy: number, rExt: number, rInt: number, pontas: number) {
+export function estrela(ctx: CanvasRenderingContext2D, cx: number, cy: number, rExt: number, rInt: number, pontas: number) {
   ctx.beginPath();
   for (let i = 0; i < pontas * 2; i++) {
     const r = i % 2 ? rInt : rExt;
@@ -81,13 +81,13 @@ function estrela(ctx: CanvasRenderingContext2D, cx: number, cy: number, rExt: nu
 }
 
 /** Quebra o texto em linhas e reduz a fonte até caber na caixa. */
-function textoAjustado(
+export function textoAjustado(
   ctx: CanvasRenderingContext2D,
   texto: string,
   c: Caixa,
-  o: { cor: string; max?: number; min?: number; linhas?: number; alinhar?: CanvasTextAlign; peso?: number; sombra?: boolean; vAlinhar?: "topo" | "meio" | "base" },
+  o: { cor: string; max?: number; min?: number; linhas?: number; alinhar?: CanvasTextAlign; peso?: number; sombra?: boolean; vAlinhar?: "topo" | "meio" | "base"; fonte?: string; maiusculas?: boolean },
 ) {
-  const palavras = texto.trim().toUpperCase().split(/\s+/).filter(Boolean);
+  const palavras = (o.maiusculas === false ? texto.trim() : texto.trim().toUpperCase()).split(/\s+/).filter(Boolean);
   if (!palavras.length) return;
   const maxLinhas = o.linhas ?? 3;
   const peso = o.peso ?? 900;
@@ -97,7 +97,7 @@ function textoAjustado(
   let linhas: string[] = [];
 
   for (; tam >= min; tam -= 3) {
-    ctx.font = `${peso} ${tam}px ${F_TEXTO}`;
+    ctx.font = `${peso} ${tam}px ${o.fonte ?? F_TEXTO}`;
     linhas = [];
     let atual = "";
     let cabe = true;
@@ -115,7 +115,7 @@ function textoAjustado(
   }
 
   ctx.save();
-  ctx.font = `${peso} ${tam}px ${F_TEXTO}`;
+  ctx.font = `${peso} ${tam}px ${o.fonte ?? F_TEXTO}`;
   ctx.fillStyle = o.cor;
   ctx.textAlign = o.alinhar ?? "center";
   ctx.textBaseline = "middle";
@@ -130,7 +130,7 @@ function textoAjustado(
 }
 
 /** Preço no estilo de supermercado: R$ pequeno, reais gigante, centavos em cima. */
-function preco(
+export function preco(
   ctx: CanvasRenderingContext2D,
   centavos: number,
   unidade: string,
@@ -199,7 +199,7 @@ function preco(
   ctx.restore();
 }
 
-function precoAntigo(ctx: CanvasRenderingContext2D, centavos: number, x: number, y: number, tam: number, cor: string, alinhar: CanvasTextAlign = "center") {
+export function precoAntigo(ctx: CanvasRenderingContext2D, centavos: number, x: number, y: number, tam: number, cor: string, alinhar: CanvasTextAlign = "center") {
   const t = `DE ${formatarPreco(centavos).texto}`;
   ctx.save();
   ctx.font = `800 ${tam}px ${F_TEXTO}`;
@@ -248,7 +248,7 @@ function etiqueta(ctx: CanvasRenderingContext2D, texto: string, cx: number, cy: 
   ctx.restore();
 }
 
-function brilho(ctx: CanvasRenderingContext2D, c: Caixa, forca = 0.35) {
+export function brilho(ctx: CanvasRenderingContext2D, c: Caixa, forca = 0.35) {
   const cx = c.x + c.w / 2;
   const cy = c.y + c.h / 2;
   const r = Math.max(c.w, c.h) * 0.62;
@@ -260,16 +260,17 @@ function brilho(ctx: CanvasRenderingContext2D, c: Caixa, forca = 0.35) {
 }
 
 /** Desenha o produto cabendo na caixa (tamanho automático × escala do admin). */
-function produto(ctx: CanvasRenderingContext2D, img: Desenhavel | null, c: Caixa, escala: number) {
+export function produto(ctx: CanvasRenderingContext2D, img: Desenhavel | null, c: Caixa, escala: number) {
   if (!img) {
     ctx.save();
     ctx.strokeStyle = "rgba(255,255,255,0.7)";
     ctx.setLineDash([18, 14]);
     ctx.lineWidth = 5;
-    rr(ctx, c.x + 40, c.y + 40, c.w - 80, c.h - 80, 30);
+    const m = Math.min(40, c.w * 0.06);
+    rr(ctx, c.x + m, c.y + m, c.w - m * 2, c.h - m * 2, m * 0.75);
     ctx.stroke();
     ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.font = `800 48px ${F_TEXTO}`;
+    ctx.font = `800 ${Math.max(16, Math.min(48, c.w * 0.07))}px ${F_TEXTO}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("IMAGEM DO PRODUTO", c.x + c.w / 2, c.y + c.h / 2);

@@ -2,7 +2,7 @@
 // o celular do seu pai, o seu PC e a TV. Mesmas funções do db.ts.
 import { createClient } from "@supabase/supabase-js";
 import { AUDIO_PADRAO } from "./types";
-import type { AcaoTv, ConfigAudio, Apresentacao, Config, FundoEnviado, Midia, Promocao, Publicado, Tv } from "./types";
+import type { AcaoTv, ConfigAudio, DadosLoja, Encarte, Apresentacao, Config, FundoEnviado, Midia, Promocao, Publicado, Tv } from "./types";
 import { montarPublicado } from "./publicar";
 import type { EstadoTv } from "./db";
 
@@ -109,14 +109,29 @@ export async function apagarMidia(m: Midia) {
   await remover("midia", m.id);
 }
 
+// ---------- Encartes (Instagram) ----------
+export async function listarEncartes(): Promise<Encarte[]> {
+  return (await listar<Encarte>("encarte")).sort((a, b) => b.atualizadoEm - a.atualizadoEm);
+}
+export const lerEncarte = (id: string) => ler<Encarte>("encarte", id);
+export async function salvarEncarte(e: Encarte) {
+  await gravar("encarte", e.id, e);
+}
+export async function apagarEncarte(e: Encarte) {
+  await remover("encarte", e.id);
+}
+
+const LOJA_PADRAO: DadosLoja = { telefone: "", endereco: "", instagram: "" };
+
 // ---------- Configurações ----------
 const CONFIG_PADRAO: Config = {
   logoBrancaBlobId: null, logoPretaBlobId: null, fundoAleatorio: true, ultimoLayout: null, apresentacaoAtiva: null,
   audio: AUDIO_PADRAO,
+  loja: LOJA_PADRAO,
 };
 export async function lerConfig(): Promise<Config> {
   const c = { ...CONFIG_PADRAO, ...((await ler<Config>("config", "geral")) ?? {}) };
-  return { ...c, audio: { ...AUDIO_PADRAO, ...c.audio } };
+  return { ...c, audio: { ...AUDIO_PADRAO, ...c.audio }, loja: { ...LOJA_PADRAO, ...c.loja } };
 }
 /** Salva só os campos informados (não sobrescreve o resto). */
 export async function salvarConfig(patch: Partial<Config>) {

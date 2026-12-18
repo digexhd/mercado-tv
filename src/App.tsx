@@ -8,14 +8,17 @@ import ApresentacaoEditor from "./pages/ApresentacaoEditor";
 import Tvs from "./pages/Tvs";
 import Login from "./pages/Login";
 import Musicas from "./pages/Musicas";
+import Encartes from "./pages/Encartes";
+import EncarteEditor from "./pages/EncarteEditor";
 import Player from "./player/Player";
 import { aoMudarSessao, MODO, sair, usuarioAtual } from "./data/api";
 
-const ITENS: { to: string; rotulo: string; icone: string; fim?: boolean; embreve?: boolean }[] = [
+const ITENS: { to: string; rotulo: string; curto?: string; icone: string; fim?: boolean; embreve?: boolean }[] = [
   { to: "/", rotulo: "Promoções", icone: "🏷️", fim: true },
-  { to: "/apresentacoes", rotulo: "Apresentações", icone: "🎞️" },
+  { to: "/apresentacoes", rotulo: "Apresentações", curto: "Slides", icone: "🎞️" },
   { to: "/tvs", rotulo: "TVs", icone: "📺" },
-  { to: "/fundos", rotulo: "Fundos e logo", icone: "🎨" },
+  { to: "/encartes", rotulo: "Instagram", icone: "📱" },
+  { to: "/fundos", rotulo: "Fundos e logo", curto: "Fundos", icone: "🎨" },
   { to: "/musicas", rotulo: "Músicas", icone: "🎵" },
 ];
 
@@ -53,7 +56,8 @@ export default function App() {
               </span>
             ) : (
               <NavLink key={i.to} to={i.to} end={i.fim} className="item">
-                <span>{i.icone}</span> {i.rotulo}
+                <span>{i.icone}</span> <b className="rot-longo">{i.rotulo}</b>
+                <b className="rot-curto">{i.curto ?? i.rotulo}</b>
               </NavLink>
             ),
           )}
@@ -77,6 +81,8 @@ export default function App() {
           <Route path="/tvs" element={<Tvs />} />
           <Route path="/fundos" element={<Fundos />} />
           <Route path="/musicas" element={<Musicas />} />
+          <Route path="/encartes" element={<Encartes />} />
+          <Route path="/encarte/:id" element={<EncarteEditor />} />
           <Route path="*" element={<Promocoes />} />
         </Routes>
       </main>
