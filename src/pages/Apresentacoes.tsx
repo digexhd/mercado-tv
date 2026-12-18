@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Icone } from "../ui/Icone";
 import { useNavigate } from "react-router-dom";
 import {
   apagarApresentacao, lerConfig, listarApresentacoes, listarMidias, novoId, salvarApresentacao, salvarConfig,
@@ -73,7 +74,7 @@ export default function Apresentacoes() {
         <div className="carregando">Carregando…</div>
       ) : lista.length === 0 ? (
         <div className="vazio">
-          <p className="vazio-icone">🎞️</p>
+          <p className="vazio-icone"><Icone nome="slides" tam={34} /></p>
           <h2>Nenhuma apresentação ainda</h2>
           <p>Uma apresentação é a sequência de promoções, imagens e vídeos que a TV repete sem parar.</p>
           <button className="btn-principal" onClick={nova}>+ Criar apresentação</button>
@@ -96,10 +97,10 @@ export default function Apresentacoes() {
                   </span>
                 </button>
                 <div className="apres-acoes">
-                  {!ativa && <button onClick={() => ativar(a)}>📺 Usar na TV</button>}
-                  <button onClick={() => navegar(`/apresentacao/${a.id}`)}>✏️ Editar</button>
+                  {!ativa && <button onClick={() => ativar(a)}><Icone nome="tv" tam={15} /> Usar na TV</button>}
+                  <button onClick={() => navegar(`/apresentacao/${a.id}`)}><Icone nome="editar" tam={15} /> Editar</button>
                   <button className={confirmar === a.id ? "perigo confirmar" : "perigo"} onClick={() => apagar(a)}>
-                    {confirmar === a.id ? "Apagar?" : "🗑️"}
+                    {confirmar === a.id ? "Apagar?" : <Icone nome="lixo" tam={15} />}
                   </button>
                 </div>
               </article>

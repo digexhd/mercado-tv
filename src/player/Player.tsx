@@ -367,7 +367,7 @@ export default function Player({ previa, aoFechar }: Props) {
     return (
       <div className="tv tv-mensagem">
         <div className="tv-cartao">
-          <p className="tv-titulo">📺 Mercado TV</p>
+          <p className="tv-titulo"><img src="carrinho.png" alt="" className="tv-logo" /> Nova Raposo TV</p>
           <p>{publicado ? `Apresentação: ${publicado.nome} (${publicado.slides.length} slides)` : "Nenhuma apresentação publicada ainda."}</p>
           <button className="tv-botao" autoFocus onClick={iniciar}>▶ Iniciar apresentação</button>
           <label className="tv-check">

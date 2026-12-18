@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Icone } from "../ui/Icone";
 import { Link, useNavigate } from "react-router-dom";
 import { formatarPreco } from "../art/render";
 import { apagarPromocao, lerBlob, listarPromocoes, novoId, salvarBlob, salvarPromocao } from "../data/api";
@@ -71,7 +72,7 @@ export default function Promocoes() {
         <div className="carregando">Carregando…</div>
       ) : lista.length === 0 ? (
         <div className="vazio">
-          <p className="vazio-icone">🏷️</p>
+          <p className="vazio-icone"><Icone nome="etiqueta" tam={34} /></p>
           <h2>Nenhuma promoção ainda</h2>
           <p>Crie a primeira: é só digitar o nome, o preço e enviar a foto do produto.</p>
           <Link to="/promocao/nova" className="btn-principal">+ Criar primeira promoção</Link>
@@ -91,9 +92,9 @@ export default function Promocoes() {
                 </span>
               </div>
               <div className="card-acoes">
-                <button onClick={() => navegar(`/promocao/${p.id}`)}>✏️ Editar</button>
-                <button onClick={() => duplicar(p)}>📄 Duplicar</button>
-                <button className={confirmar === p.id ? "perigo confirmar" : "perigo"} onClick={() => apagar(p)}>{confirmar === p.id ? "Apagar?" : "🗑️"}</button>
+                <button onClick={() => navegar(`/promocao/${p.id}`)}><Icone nome="editar" tam={15} /> Editar</button>
+                <button onClick={() => duplicar(p)}><Icone nome="copiar" tam={15} /> Duplicar</button>
+                <button className={confirmar === p.id ? "perigo confirmar" : "perigo"} onClick={() => apagar(p)}>{confirmar === p.id ? "Apagar?" : <Icone nome="lixo" tam={15} />}</button>
               </div>
             </article>
           ))}

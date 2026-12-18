@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Icone } from "../ui/Icone";
 import { apagarBlob, LIMITE_ARQUIVO, lerConfig, novoId, salvarBlob, salvarConfig } from "../data/api";
 import { formatarDuracao, duracaoDoArquivo } from "../data/miniaturas";
 import type { Config, ConfigAudio, Faixa } from "../data/types";
@@ -133,7 +134,7 @@ export default function Musicas() {
             {a.faixas.map((f, i) => (
               <div key={f.id} className="item-apres">
                 <span className="num">{i + 1}</span>
-                <div className="mini mini-video">{f.tipo === "youtube" ? "▶️" : "🎵"}</div>
+                <div className="mini mini-video">{f.tipo === "youtube" ? <Icone nome="play" tam={20} /> : <Icone nome="musica" tam={20} />}</div>
                 <div className="item-info">
                   <strong>{f.nome}</strong>
                   <span className="dica">
@@ -142,10 +143,10 @@ export default function Musicas() {
                   </span>
                 </div>
                 <div className="item-acoes">
-                  <button onClick={() => mover(i, -1)} disabled={i === 0} title="Subir">↑</button>
-                  <button onClick={() => mover(i, 1)} disabled={i === a.faixas.length - 1} title="Descer">↓</button>
+                  <button onClick={() => mover(i, -1)} disabled={i === 0} title="Subir"><Icone nome="subir" tam={15} /></button>
+                  <button onClick={() => mover(i, 1)} disabled={i === a.faixas.length - 1} title="Descer"><Icone nome="descer" tam={15} /></button>
                   <button className={confirmar === f.id ? "perigo confirmar" : "perigo"} onClick={() => remover(f)} title="Remover">
-                    {confirmar === f.id ? "?" : "✕"}
+                    {confirmar === f.id ? "?" : <Icone nome="lixo" tam={15} />}
                   </button>
                 </div>
               </div>
@@ -155,7 +156,7 @@ export default function Musicas() {
 
         <label className="upload">
           <input type="file" multiple accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/mp4,audio/x-m4a,.mp3,.wav,.ogg,.m4a" onChange={(e) => enviarMp3(e.target.files)} />
-          🎵 Enviar músicas (MP3, WAV, OGG)
+          <Icone nome="enviar" tam={20} /> Enviar músicas (MP3, WAV, OGG)
         </label>
         {enviando && <p className="dica">{enviando}</p>}
 

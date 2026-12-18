@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Icone } from "../ui/Icone";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   LIMITE_ARQUIVO, lerApresentacao, lerConfig, listarMidias, listarPromocoes, novoId,
@@ -14,7 +15,7 @@ import Player from "../player/Player";
 
 function Miniatura({ blobId, video }: { blobId: string | null | undefined; video?: boolean }) {
   const url = useArquivo(video ? null : blobId);
-  if (video) return <div className="mini mini-video">🎬</div>;
+  if (video) return <div className="mini mini-video"><Icone nome="video" tam={22} /></div>;
   return <div className="mini">{url ? <img src={url} alt="" /> : null}</div>;
 }
 
@@ -150,7 +151,7 @@ export default function ApresentacaoEditor() {
   return (
     <div>
       <header className="topo">
-        <button className="btn-voltar" onClick={() => navegar("/apresentacoes")}>← Voltar</button>
+        <button className="btn-voltar" onClick={() => navegar("/apresentacoes")}><Icone nome="voltar" tam={16} /> Voltar</button>
         <input className="titulo-editavel" value={apres.nome} onChange={(e) => alterar((a) => ({ ...a, nome: e.target.value }))} aria-label="Nome da apresentação" />
         <span className="estado-salvo">{salvo ? "Salvo ✓" : "Salvando…"}</span>
       </header>
@@ -164,9 +165,9 @@ export default function ApresentacaoEditor() {
           </span>
         </div>
         <div className="barra-botoes">
-          <button className="btn-sec" disabled={!apres.itens.length} onClick={() => setPrevia(montarPublicado(apres, promos, midias))}>▶ Visualizar</button>
+          <button className="btn-sec" disabled={!apres.itens.length} onClick={() => setPrevia(montarPublicado(apres, promos, midias))}><Icone nome="play" tam={14} /> Visualizar</button>
           <button className="btn-principal" disabled={publicando || !apres.itens.length} onClick={publicar}>
-            {publicando ? "Publicando…" : "📡 Publicar na TV"}
+            {publicando ? "Publicando…" : <><Icone nome="transmitir" tam={16} /> Publicar na TV</>}
           </button>
         </div>
       </div>
@@ -229,10 +230,10 @@ export default function ApresentacaoEditor() {
                 )}
               </div>
               <div className="item-acoes">
-                <button onClick={() => mover(i, i - 1)} disabled={i === 0} title="Subir">↑</button>
-                <button onClick={() => mover(i, i + 1)} disabled={i === apres.itens.length - 1} title="Descer">↓</button>
-                <button onClick={() => duplicar(i)} title="Duplicar">⧉</button>
-                <button className="perigo" onClick={() => remover(i)} title="Remover">✕</button>
+                <button onClick={() => mover(i, i - 1)} disabled={i === 0} title="Subir"><Icone nome="subir" tam={15} /></button>
+                <button onClick={() => mover(i, i + 1)} disabled={i === apres.itens.length - 1} title="Descer"><Icone nome="descer" tam={15} /></button>
+                <button onClick={() => duplicar(i)} title="Duplicar"><Icone nome="copiar" tam={15} /></button>
+                <button className="perigo" onClick={() => remover(i)} title="Remover"><Icone nome="lixo" tam={15} /></button>
               </div>
             </div>
           );
@@ -240,9 +241,9 @@ export default function ApresentacaoEditor() {
       </div>
 
       <div className="adicionar">
-        <button className="btn-sec" onClick={() => setSeletor("promocao")}>🏷️ + Promoção</button>
-        <button className="btn-sec" onClick={() => setSeletor("imagem")}>🖼️ + Imagem</button>
-        <button className="btn-sec" onClick={() => setSeletor("video")}>🎬 + Vídeo</button>
+        <button className="btn-sec" onClick={() => setSeletor("promocao")}><Icone nome="etiqueta" tam={16} /> Promoção</button>
+        <button className="btn-sec" onClick={() => setSeletor("imagem")}><Icone nome="foto" tam={16} /> Imagem</button>
+        <button className="btn-sec" onClick={() => setSeletor("video")}><Icone nome="video" tam={16} /> Vídeo</button>
       </div>
       {enviando && <p className="dica">{enviando}</p>}
 
@@ -251,12 +252,12 @@ export default function ApresentacaoEditor() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <header className="modal-topo">
               <h2>{seletor === "promocao" ? "Escolher promoções" : seletor === "imagem" ? "Escolher imagens" : "Escolher vídeos"}</h2>
-              <button className="btn-voltar" onClick={() => setSeletor(null)}>Fechar ✕</button>
+              <button className="btn-voltar" onClick={() => setSeletor(null)}><Icone nome="fechar" tam={16} /> Fechar</button>
             </header>
             {seletor !== "promocao" && (
               <label className="upload">
                 <input type="file" multiple accept={seletor === "imagem" ? "image/png,image/jpeg,image/webp" : "video/mp4,video/webm"} onChange={(e) => enviarArquivos(seletor, e.target.files)} />
-                {seletor === "imagem" ? "📤 Enviar imagens novas (JPG, PNG, WebP)" : "📤 Enviar vídeos novos (MP4)"}
+                <Icone nome="enviar" tam={20} /> {seletor === "imagem" ? "Enviar imagens novas (JPG, PNG, WebP)" : "Enviar vídeos novos (MP4)"}
               </label>
             )}
             {opcoesSeletor.length === 0 ? (

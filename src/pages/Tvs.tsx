@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useState } from "react";
+import { Icone } from "../ui/Icone";
 import {
   apagarTv, atualizarTv, comandarTv, lerConfig, listarApresentacoes, listarTvs, MODO, vincularTv,
 } from "../data/api";
@@ -123,13 +124,13 @@ export default function Tvs() {
                 </label>
                 <div className="tv-controles">
                   {([
-                    ["pausar", "⏸ Pausar"],
-                    ["retomar", "▶ Retomar"],
-                    ["reiniciar", "⏮ Do início"],
-                    ["recarregar", "🔄 Atualizar"],
-                  ] as [AcaoTv, string][]).map(([a, r]) => (
+                    ["pausar", "Pausar", "pausa"],
+                    ["retomar", "Retomar", "play"],
+                    ["reiniciar", "Do início", "reiniciar"],
+                    ["recarregar", "Atualizar", "atualizar"],
+                  ] as [AcaoTv, string, string][]).map(([a, r, ic]) => (
                     <button key={a} className="btn-sec" onClick={() => comando(t, a)}>
-                      {enviado === `${t.id}:${a}` ? "Enviado ✓" : r}
+                      <Icone nome={enviado === `${t.id}:${a}` ? "check" : ic} tam={15} /> {enviado === `${t.id}:${a}` ? "Enviado" : r}
                     </button>
                   ))}
                   {MODO === "nuvem" && (

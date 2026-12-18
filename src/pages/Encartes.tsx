@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Icone } from "../ui/Icone";
 import { useNavigate } from "react-router-dom";
 import { apagarEncarte, listarEncartes, novoId, salvarEncarte } from "../data/api";
 import type { Encarte } from "../data/types";
@@ -50,18 +51,18 @@ export default function Encartes() {
   return (
     <div>
       <header className="topo">
-        <h1>Encartes para Instagram</h1>
+        <h1>Encarte</h1>
         <button className="btn-principal" onClick={novo}>+ Novo encarte</button>
       </header>
       <p className="dica" style={{ marginTop: -10, marginBottom: 18 }}>
-        A arte com os produtos da semana, pronta para postar no feed e no story. <em className="selo azul">beta</em>
+        A arte com as ofertas da semana, pronta para postar no feed e no story do Instagram. <em className="selo azul">beta</em>
       </p>
 
       {lista === null ? (
         <div className="carregando">Carregando…</div>
       ) : lista.length === 0 ? (
         <div className="vazio">
-          <p className="vazio-icone">📱</p>
+          <p className="vazio-icone"><Icone nome="encarte" tam={34} /></p>
           <h2>Nenhum encarte ainda</h2>
           <p>Escolha os produtos, o título e a validade. A arte fica pronta para baixar.</p>
           <button className="btn-principal" onClick={novo}>+ Criar primeiro encarte</button>
@@ -80,10 +81,10 @@ export default function Encartes() {
                   </span>
                 </button>
                 <div className="apres-acoes">
-                  <button onClick={() => navegar(`/encarte/${e.id}`)}>✏️ Abrir</button>
-                  <button onClick={() => duplicar(e)}>📄 Duplicar</button>
+                  <button onClick={() => navegar(`/encarte/${e.id}`)}><Icone nome="editar" tam={15} /> Abrir</button>
+                  <button onClick={() => duplicar(e)}><Icone nome="copiar" tam={15} /> Duplicar</button>
                   <button className={confirmar === e.id ? "perigo confirmar" : "perigo"} onClick={() => apagar(e)}>
-                    {confirmar === e.id ? "Apagar?" : "🗑️"}
+                    {confirmar === e.id ? "Apagar?" : <Icone nome="lixo" tam={15} />}
                   </button>
                 </div>
               </article>

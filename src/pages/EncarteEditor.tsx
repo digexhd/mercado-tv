@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Icone } from "../ui/Icone";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   lerBlob, lerConfig, lerEncarte, listarFundosEnviados, listarPromocoes, novoId, salvarBlob, salvarConfig, salvarEncarte,
@@ -20,7 +21,7 @@ const precoTexto = (c: number | null) => (c == null ? "" : `${Math.floor(c / 100
 
 function Mini({ blobId }: { blobId: string | null }) {
   const url = useArquivo(blobId);
-  return <div className="mini mini-encarte">{url ? <img src={url} alt="" /> : <span>📷</span>}</div>;
+  return <div className="mini mini-encarte">{url ? <img src={url} alt="" /> : <span><Icone nome="camera" tam={22} /></span>}</div>;
 }
 
 /** Campo de preço que deixa digitar livremente e só salva quando o valor é válido. */
@@ -230,7 +231,7 @@ export default function EncarteEditor() {
   return (
     <div>
       <header className="topo">
-        <button className="btn-voltar" onClick={() => navegar("/encartes")}>← Voltar</button>
+        <button className="btn-voltar" onClick={() => navegar("/encartes")}><Icone nome="voltar" tam={16} /> Voltar</button>
         <h1>Encarte</h1>
         <span className="estado-salvo">{salvo ? "Salvo ✓" : "Salvando…"}</span>
       </header>
@@ -248,9 +249,9 @@ export default function EncarteEditor() {
             <canvas ref={canvas} />
           </div>
           <div className="previa-acoes">
-            <button className="btn-principal" disabled={baixando} onClick={() => baixar([formato])}>⬇️ Baixar {FORMATOS[formato].nome.toLowerCase()}</button>
-            <button className="btn-sec" disabled={baixando} onClick={() => baixar(["feed", "story"])}>⬇️ Feed + story</button>
-            {podeCompartilhar && <button className="btn-sec" onClick={compartilhar}>📤 Compartilhar</button>}
+            <button className="btn-principal" disabled={baixando} onClick={() => baixar([formato])}><Icone nome="baixar" tam={16} /> Baixar {FORMATOS[formato].nome.toLowerCase()}</button>
+            <button className="btn-sec" disabled={baixando} onClick={() => baixar(["feed", "story"])}><Icone nome="baixar" tam={16} /> Feed + story</button>
+            {podeCompartilhar && <button className="btn-sec" onClick={compartilhar}><Icone nome="compartilhar" tam={16} /> Compartilhar</button>}
           </div>
           {(semPreco > 0 || semFoto > 0) && (
             <p className="dica erro">
@@ -340,16 +341,16 @@ export default function EncarteEditor() {
                     </label>
                   </div>
                   <div className="item-acoes vertical">
-                    <button onClick={() => mover(i, -1)} disabled={i === 0} title="Subir">↑</button>
-                    <button onClick={() => mover(i, 1)} disabled={i === enc.itens.length - 1} title="Descer">↓</button>
-                    <button className="perigo" onClick={() => alterar((x) => ({ ...x, itens: x.itens.filter((y) => y.id !== it.id) }))} title="Remover">✕</button>
+                    <button onClick={() => mover(i, -1)} disabled={i === 0} title="Subir"><Icone nome="subir" tam={15} /></button>
+                    <button onClick={() => mover(i, 1)} disabled={i === enc.itens.length - 1} title="Descer"><Icone nome="descer" tam={15} /></button>
+                    <button className="perigo" onClick={() => alterar((x) => ({ ...x, itens: x.itens.filter((y) => y.id !== it.id) }))} title="Remover"><Icone nome="lixo" tam={15} /></button>
                   </div>
                 </div>
               ))}
             </div>
             <div className="adicionar">
-              <button className="btn-sec" onClick={() => setSeletor(true)}>🏷️ + Das promoções</button>
-              <button className="btn-sec" onClick={produtoNovo}>➕ Produto novo</button>
+              <button className="btn-sec" onClick={() => setSeletor(true)}><Icone nome="etiqueta" tam={16} /> Das promoções</button>
+              <button className="btn-sec" onClick={produtoNovo}><Icone nome="mais" tam={16} /> Produto novo</button>
             </div>
             {msg && <p className="dica">{msg}</p>}
             <p className="dica">Dica: 6 produtos ficam ótimos no feed. A grade se ajusta sozinha para qualquer quantidade. Clique na foto para trocar.</p>
@@ -379,7 +380,7 @@ export default function EncarteEditor() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <header className="modal-topo">
               <h2>Escolher das promoções</h2>
-              <button className="btn-voltar" onClick={() => setSeletor(false)}>Fechar ✕</button>
+              <button className="btn-voltar" onClick={() => setSeletor(false)}><Icone nome="fechar" tam={16} /> Fechar</button>
             </header>
             {promos.length === 0 ? (
               <p className="dica">Nenhuma promoção criada ainda. Use "Produto novo".</p>

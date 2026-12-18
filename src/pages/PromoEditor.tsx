@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Icone } from "../ui/Icone";
 import { useNavigate, useParams } from "react-router-dom";
 import { carregarFontes, desenharArte, exportarArte, formatarPreco, LAYOUTS } from "../art/render";
 import { carregarImagem, prepararProduto } from "../art/image";
@@ -49,7 +50,7 @@ export default function PromoEditor() {
       setRec(r);
       if (id) {
         const p = await lerPromocao(id);
-        if (!p) return navegar("/");
+        if (!p) return navegar("/promocoes");
         setOriginal(p);
         setNome(p.nome);
         setPrecoTxt(precoTexto(p.preco));
@@ -158,7 +159,7 @@ export default function PromoEditor() {
         atualizadoEm: agora,
       });
       if (!original) await salvarConfig({ ultimoLayout: layout });
-      navegar("/");
+      navegar("/promocoes");
     } finally {
       setSalvando(false);
     }
@@ -179,7 +180,7 @@ export default function PromoEditor() {
   return (
     <div className="editor">
       <header className="topo">
-        <button className="btn-voltar" onClick={() => navegar("/")}>← Voltar</button>
+        <button className="btn-voltar" onClick={() => navegar("/promocoes")}><Icone nome="voltar" tam={16} /> Voltar</button>
         <h1>{original ? "Editar promoção" : "Nova promoção"}</h1>
       </header>
 
@@ -189,9 +190,9 @@ export default function PromoEditor() {
             <canvas ref={canvasRef} width={1920} height={1080} />
           </div>
           <div className="previa-acoes">
-            <button className="btn-sec" onClick={() => setLayout((l) => sortear(LAYOUTS.map((_, i) => i), l))}>🎲 Outro layout</button>
-            <button className="btn-sec" onClick={() => setFundoId((f) => sortear(rec.fundos.map((x) => x.id), f))}>🎲 Outro fundo</button>
-            <button className="btn-sec" onClick={baixar}>⬇️ Baixar imagem</button>
+            <button className="btn-sec" onClick={() => setLayout((l) => sortear(LAYOUTS.map((_, i) => i), l))}><Icone nome="dado" tam={16} /> Outro layout</button>
+            <button className="btn-sec" onClick={() => setFundoId((f) => sortear(rec.fundos.map((x) => x.id), f))}><Icone nome="dado" tam={16} /> Outro fundo</button>
+            <button className="btn-sec" onClick={baixar}><Icone nome="baixar" tam={16} /> Baixar imagem</button>
           </div>
         </section>
 
@@ -230,7 +231,7 @@ export default function PromoEditor() {
             <span>Imagem do produto <em>(de preferência PNG sem fundo)</em></span>
             <label className="upload">
               <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => escolherImagem(e.target.files?.[0])} />
-              {produtoBlob ? "🔄 Trocar imagem" : "📷 Escolher imagem"}
+              <Icone nome="camera" tam={20} /> {produtoBlob ? "Trocar imagem" : "Escolher imagem"}
             </label>
           </div>
 
