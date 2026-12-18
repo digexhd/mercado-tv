@@ -5,4 +5,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   base: './',
+  // navegadores de Smart TV costumam ser versões antigas do Chrome
+  build: { target: ['chrome69', 'safari12'], cssTarget: ['chrome69', 'safari12'] },
 })
